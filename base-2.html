@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KU JINJA CAMPUS - Faculty Website</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f0f2f5}
+header{background:#0B5ED7;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{font-size:17px;margin:0;line-height:1.2}
+.btn{padding:10px 14px;border:none;border-radius:20px;font-weight:bold;cursor:pointer}
+.btn-blue{background:#0B5ED7;color:#fff} .btn-yellow{background:#FFD700} .btn-white{background:#fff} .btn-green{background:#198754;color:#fff} .btn-red{background:#dc3545;color:#fff} .btn-grey{background:#ccc;color:#333} .btn-purple{background:#6f42c1;color:#fff}
+.container{padding:12px;max-width:760px;margin:auto}
+.card{background:#fff;padding:15px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.hidden{display:none}
+.admin-box{background:#111;color:#fff}
+.badge{font-size:11px;padding:3px 8px;border-radius:10px;color:#fff;background:#0B5ED7}
+.notice{border-left:5px solid #0B5ED7}
+.tab{display:flex;gap:6px;overflow:auto;flex-wrap:wrap}
+.chat-box{height:300px;overflow-y:auto;background:#eef2f7;padding:10px;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:8px 10px;border-radius:12px;font-size:14px;line-height:1.3}
+.msg-mine{background:#0B5ED7;color:#fff;align-self:flex-end}
+.msg-other{background:#fff;align-self:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.msg small{font-size:11px;opacity:.7;display:block;margin-top:3px}
+.chat-input{display:flex;gap:6px;margin-top:8px} .chat-input input{margin:0}
+.lock-box{background:#fff3cd;border:1px solid #ffca2c;padding:10px;border-radius:10px;font-size:14px;margin:10px 0;text-align:center}
+.hero{position:relative;border-radius:16px;overflow:hidden;margin-bottom:14px;height:260px;background:#000}
+.hero img{width:100%;height:260px;object-fit:cover;opacity:.85}
+.hero-text{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;padding:35px 15px 15px}
+.hero-text h2{margin:0;font-size:23px} .hero-text p{margin:5px 0 0;font-size:13px}
+.ai-box{background:#f3e8ff;border:1px solid #d0a2f7;border-radius:12px;padding:12px;margin-top:10px;white-space:pre-wrap;line-height:1.5;font-size:14px}
+.ai-card{background:linear-gradient(135deg,#6f42c1,#0B5ED7);color:#fff}
+.chip{display:inline-block;background:#eee;padding:5px 10px;border-radius:20px;font-size:12px;margin:3px;cursor:pointer}
+img.note-img,video.note-video{max-width:100%;border-radius:10px;margin-top:8px}
+.faculty-grid{display:flex;flex-wrap:wrap;gap:8px}
+.faculty-btn{flex:1 1 45%;padding:12px;border-radius:12px;border:1px solid #ddd;background:#eef4ff;cursor:pointer;text-align:left;font-weight:bold}
+.faculty-btn.active{background:#0B5ED7;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px} th,td{border:1px solid #ddd;padding:7px;text-align:left} th{background:#0B5ED7;color:#fff}
+.map-frame{width:100%;height:340px;border:0;border-radius:12px}
+</style>
+</head>
+<body>
+<header><h1>🎓 KU JINJA CAMPUS<br><span style="color:#FFD700">FACULTY WEBSITE</span></h1><div><button class="btn btn-yellow" onclick="showBox('loginBox')">Login</button> <button class="btn btn-white" onclick="showBox('joinBox')">Join</button></div></header>
+
+<div class="container">
+<div class="hero">
+  <img src="rem.jpg" width="180" alt="rem.jpg">
+  <div class="hero-text"><h2>🎓 Welcome to KU Jinja Campus</h2><p>Faculties • Notes • Timetables • Chat • AI Research • Announcements • Map</p></div>
+</div>
+
+<div class="card"><h2>Welcome to KU Jinja Campus Faculty Website 👋</h2><p>Select your Faculty, Join, get admitted by Admin, then see your Notes, Timetable, Members and Chat.</p><p><b>Admin:</b> kwamyajacob46@gmail.com</p><p id="currentUserShow" style="font-weight:bold;color:#0B5ED7"></p><p id="syncStatus" style="font-size:12px;color:#666">Syncing...</p></div>
+
+<div class="tab">
+<button class="btn btn-blue" onclick="showTab('facultyTab')">🏫 Faculties</button>
+<button class="btn btn-yellow" onclick="showTab('notesTab')">📚 Notes</button>
+<button class="btn btn-blue" onclick="showTab('timetableTab')">🕒 Timetable</button>
+<button class="btn btn-green" onclick="showTab('announceTab')">📢 Announcements</button>
+<button class="btn btn-yellow" onclick="showTab('chatTab')">💬 Faculty Chat</button>
+<button class="btn btn-purple" onclick="showTab('aiTab')">🤖 AI Research</button>
+<button class="btn btn-white" onclick="showTab('mapTab')">📍 Live Location</button>
+<button class="btn btn-white" onclick="showTab('adminTab')">⚙️ Admin</button>
+</div>
+
+<div class="card" id="joinBox">
+<h2>Signing In / Join - KU Jinja</h2>
+<p style="font-size:13px">Students: Name + Contact + Email. Lecturers: Name + Contact + Email. Select your Faculty.</p>
+<input id="jName" placeholder="Your Full Name">
+<input id="jContact" placeholder="Your Contact e.g. 0770000000">
+<input id="jEmail" type="email" placeholder="Your Email">
+<input id="jPass" type="password" placeholder="Create Password (min 4 chars)">
+<select id="jRole"><option>Student</option><option>Lecturer</option></select>
+<select id="jFaculty">
+<option>School of Education</option>
+<option>School of Computer Science</option>
+<option>School of Social Works</option>
+<option>School of Business Administration</option>
+<option>School of Science in Agriculture</option>
+<option>School of Law</option>
+<option>School of Tourism</option>
+</select>
+<button class="btn btn-yellow" style="width:100%" onclick="joinUser()">Sign Up - Request Admission</button><p id="joinMsg"></p>
+</div>
+
+<div class="card" id="loginBox">
+<h3>Login</h3>
+<input id="lEmail" type="email" placeholder="Your Email">
+<input id="lPass" type="password" placeholder="Your Password">
+<button class="btn btn-blue" style="width:100%" onclick="login()">Login</button><p id="loginMsg"></p>
+<button class="btn btn-red" style="width:100%;margin-top:8px" onclick="logout()">Logout</button>
+</div>
+
+<div class="card" style="background:#e7f3ff;border:1px solid #0B5ED7">
+<h3>🔍 Am I Admitted?</h3>
+<input id="checkEmail" type="email" placeholder="Your Email you used to Join">
+<button class="btn btn-blue" style="width:100%" onclick="checkStatus()">Check My Status</button>
+<p id="checkResult" style="font-weight:bold"></p>
+</div>
+
+<div id="facultyTab">
+<div class="card">
+<h2>🏫 Select Your Faculty</h2>
+<div class="faculty-grid" id="facultyList"></div>
+<p id="myFacultyShow" style="font-weight:bold;margin-top:10px"></p>
+<h3>👥 Members in This Faculty</h3>
+<div id="facultyMembers"></div>
+</div>
+<div class="card" style="background-image:url('ku-students.jpg');background-size:cover;background-position:center;color:#fff">
+<div style="background:rgba(0,0,0,.65);padding:12px;border-radius:10px"><h3 style="margin:0">📸 KU in Backgrounds</h3><p style="margin:5px 0 0;font-size:13px">KU Jinja Campus - Students in the Library, learning together.</p></div>
+</div>
+</div>
+
+<div id="notesTab" class="hidden">
+<div class="card hidden" id="uploadBox">
+<h2>📤 Lecturer Upload - In Your Faculty</h2>
+<input id="upTitle" placeholder="Title e.g. Database Notes">
+<select id="upType"><option>Note</option><option>Question</option><option>Past Paper</option><option>Assignment</option><option>Notice</option></select>
+<textarea id="upDetails" placeholder="Details / Question here"></textarea>
+<label>Photo (optional)</label><input type="file" id="upPhoto" accept="image/*">
+<label>Video (optional)</label><input type="file" id="upVideo" accept="video/*">
+<label>File PDF / Doc (optional)</label><input type="file" id="upFile" accept="image/*,.pdf,.doc,.docx,.txt">
+<button class="btn btn-blue" style="width:100%" onclick="uploadNote()">Upload to My Faculty - Waiting Admin Approval</button><p id="uploadMsg"></p>
+</div>
+<div class="card"><h2>📚 Notes, Questions, Videos & Photos - <span id="notesFacultyTitle"></span></h2><div id="downloadLockMsg"></div><input id="searchBox" placeholder="Search in my faculty..." onkeyup="renderAll()"><div id="notesList"></div></div>
+</div>
+
+<div id="timetableTab" class="hidden">
+<div class="card">
+<h2>🕒 Timetable - <span id="ttFacultyTitle"></span></h2>
+<p style="font-size:13px">Each faculty has its own timetable. Admin can add course units by typing OR by uploading a timetable file.</p>
+<div id="timetableList"></div>
+<div id="ttFilesList" style="margin-top:12px"></div>
+<div class="hidden" id="adminTTBox" style="border-top:2px solid #0B5ED7;margin-top:14px;padding-top:10px">
+<h3>➕ Admin: Add Course Unit (Type)</h3>
+<input id="ttUnit" placeholder="Course Unit e.g. BIT 1101 Computer Fundamentals">
+<input id="ttDay" placeholder="Day e.g. Monday">
+<input id="ttTime" placeholder="Time e.g. 9:00 - 11:00">
+<input id="ttVenue" placeholder="Venue / Lecturer e.g. Room 2 - Mr Deran">
+<button class="btn btn-blue" style="width:100%" onclick="addTimetable()">Add Course Unit</button>
+<h3 style="margin-top:16px">📤 Admin: Upload Timetable File (PDF / Photo)</h3>
+<p style="font-size:13px">Upload full timetable for this faculty. Students can view and download it.</p>
+<input id="ttTitle" placeholder="Timetable Title e.g. BIT Year 1 Semester 1 Timetable">
+<input type="file" id="ttFile" accept="image/*,.pdf,.doc,.docx">
+<button class="btn btn-green" style="width:100%" onclick="uploadTimetableFile()">Upload Timetable File</button>
+<p id="ttUploadMsg"></p>
+</div>
+</div>
+</div>
+
+<div id="announceTab" class="hidden">
+<div class="card"><h2>📢 Announcement Room</h2><div id="announceList"></div>
+<div class="hidden" id="adminAnnounceBox"><textarea id="annText" placeholder="Write announcement..."></textarea><button class="btn btn-blue" style="width:100%" onclick="addAnnouncement()">Post Announcement</button></div>
+</div>
+</div>
+
+<div id="chatTab" class="hidden">
+<div class="card"><h2>💬 Faculty Chat - <span id="chatFacultyTitle"></span></h2><p style="font-size:13px">You chat only with members in your faculty.</p><p id="chatStatus" style="font-size:13px;color:#666">Login to chat.</p><div class="chat-box" id="chatBox"></div><div class="chat-input"><input id="chatInput" placeholder="Type message..." onkeypress="if(event.key==='Enter') sendChat()"><button class="btn btn-blue" onclick="sendChat()">Send ➤</button></div></div>
+</div>
+
+<div id="aiTab" class="hidden">
+<div class="card ai-card"><h2>🤖 KU AI - Exact Solutions + Research</h2><p style="font-size:14px">Ask a task, get exact solution. Or ask research topic, get outline.</p><p id="aiLockMsg" style="font-size:13px;background:rgba(255,255,255,.2);padding:8px;border-radius:8px">Login as admitted student to use AI.</p></div>
+<div class="card">
+<p><b>Try:</b></p>
+<span class="chip" onclick="quickAI('Photosynthesis')">Photosynthesis</span>
+<span class="chip" onclick="quickAI('Computer Networks')">Computer Networks</span>
+<span class="chip" onclick="quickAI('Database Management System')">Database</span>
+<span class="chip" onclick="quickAI('12*8')">12*8</span>
+<span class="chip" onclick="quickAI('2x+5=15')">2x+5=15</span>
+<input id="aiTopic" placeholder="Type your task / research topic...">
+<select id="aiMode"><option value="solve">🧮 Solve Task / Give Exact Solution</option><option value="explain">✨ Explain Simply</option><option value="outline">📝 Make Research Outline</option><option value="questions">❓ Give 10 Research Questions</option><option value="summary">📄 Summarize for Notes</option></select>
+<button class="btn btn-purple" style="width:100%" onclick="askAI()">Ask KU AI 🤖</button><div id="aiResult"></div>
+<button class="btn btn-green hidden" id="aiSaveBtn" style="width:100%;margin-top:10px" onclick="saveAIAsNote()">💾 Save AI Answer as My Note</button>
+</div>
+<div class="card"><h3>📚 My AI History</h3><div id="aiHistory"></div></div>
+</div>
+
+<div id="mapTab" class="hidden">
+<div class="card">
+<h2>📍 KU Jinja Campus - Live Location</h2>
+<p style="font-size:14px"><b>Kampala University, Jinja Campus</b><br>Jinja, Uganda - Near Jinja Town, along Kampala-Jinja Highway</p>
+<!-- GOOGLE MAPS LINKED - Live Embed -->
+<iframe class="map-frame" src="https://www.google.com/maps?q=Kampala%20University%20Jinja%20Campus%2C%20Jinja%2C%20Uganda&output=embed" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<br><br>
+<a href="https://www.google.com/maps/search/?api=1&query=Kampala+University+Jinja+Campus+Jinja+Uganda" target="_blank" rel="noopener"><button class="btn btn-blue" style="width:100%">📍 Open Live Location in Google Maps</button></a>
+<br><br>
+<a href="https://www.google.com/maps/dir/?api=1&destination=Kampala+University+Jinja+Campus+Jinja+Uganda" target="_blank" rel="noopener"><button class="btn btn-green" style="width:100%">🧭 Get Directions to KU Jinja Campus</button></a>
+<br><br>
+<a href="https://www.google.com/maps?q=Kampala+University+Jinja+Campus" target="_blank" rel="noopener"><button class="btn btn-yellow" style="width:100%">🔍 Search KU Jinja on Google Maps</button></a>
+<p style="font-size:12px;color:#666;margin-top:10px">If map does not load in preview, tap any button above - it will open Google Maps app with live location.</p>
+</div>
+</div>
+
+<div id="adminTab" class="hidden">
+<div class="card admin-box" id="adminDash">
+<h2>⚙️ ADMIN DASHBOARD</h2><p style="font-size:13px">Admin only: <b>kwamyajacob46@gmail.com</b><br>Sign up with that email, then Login.</p><p id="adminEmailShow"></p>
+<div id="adminLockedMsg" style="background:#fff;color:#000;padding:12px;border-radius:10px">🔒 LOCKED. Login as <b>kwamyajacob46@gmail.com</b></div>
+<div id="adminBlock" style="display:none;">
+<h3>1. Admit Students & Lecturers</h3><div id="adminUsers"></div>
+<h3>2. Approve Notes / Questions / Videos</h3><div id="adminNotes"></div>
+<h3>3. Approve Timetables</h3><div id="adminTT"></div>
+<h3>4. Manage Chat</h3><div id="adminChat"></div>
+<br><button class="btn btn-white" onclick="logout()">Logout</button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const ADMIN_EMAIL="kwamyajacob46@gmail.com";
+const FACULTIES=["School of Education","School of Computer Science","School of Social Works","School of Business Administration","School of Science in Agriculture","School of Law","School of Tourism"];
+let users=JSON.parse(localStorage.getItem('ku_users')||'[]');
+let notes=JSON.parse(localStorage.getItem('ku_notes')||'[]');
+let chats=JSON.parse(localStorage.getItem('ku_chats')||'[]');
+let aiHistory=JSON.parse(localStorage.getItem('ku_ai')||'[]');
+let timetables=JSON.parse(localStorage.getItem('ku_tt')||'[]');
+let ttFiles=JSON.parse(localStorage.getItem('ku_tt_files')||'[]');
+let announcements=JSON.parse(localStorage.getItem('ku_ann')||'[]');
+let currentFaculty=localStorage.getItem('ku_faculty')||"School of Computer Science";
+let lastAI=null;
+function save(){ localStorage.setItem('ku_users',JSON.stringify(users)); localStorage.setItem('ku_notes',JSON.stringify(notes)); localStorage.setItem('ku_chats',JSON.stringify(chats)); localStorage.setItem('ku_ai',JSON.stringify(aiHistory)); localStorage.setItem('ku_tt',JSON.stringify(timetables)); localStorage.setItem('ku_tt_files',JSON.stringify(ttFiles)); localStorage.setItem('ku_ann',JSON.stringify(announcements)); localStorage.setItem('ku_faculty',currentFaculty); }
+function showBox(id){ document.getElementById(id).classList.remove('hidden'); document.getElementById(id).scrollIntoView(); }
+function showTab(id){ ['facultyTab','notesTab','timetableTab','announceTab','chatTab','aiTab','mapTab','adminTab'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+function logout(){ localStorage.removeItem('regan_current'); localStorage.removeItem('regan_current_email'); location.reload(); }
+function isAdmin(){ return localStorage.getItem('regan_current_email')===ADMIN_EMAIL.toLowerCase(); }
+function isAllowed(){ let em=localStorage.getItem('regan_current_email'); if(!em) return false; if(em===ADMIN_EMAIL.toLowerCase()) return true; let me=users.find(u=>u.email===em); return me && me.status==='Approved'; }
+function getMyFaculty(){ let em=localStorage.getItem('regan_current_email'); let me=users.find(u=>u.email===em); if(me && me.faculty) return me.faculty; return currentFaculty; }
+function selectFaculty(f){ currentFaculty=f; let em=localStorage.getItem('regan_current_email'); let me=users.find(u=>u.email===em); if(me && !isAdmin()){ me.faculty=f; save(); } save(); renderAll(); alert("Faculty set to: "+f); }
+async function joinUser(){ if(window.fbJoin) return window.fbJoin(); alert("Loading, wait 2s"); }
+async function login(){ if(window.fbLogin) return window.fbLogin(); alert("Loading, wait 2s"); }
+async function checkStatus(){ if(window.fbCheck) return window.fbCheck(); }
+async function approveUser(i){ if(window.fbApproveUser) return window.fbApproveUser(i); }
+async function deleteUser(i){ if(window.fbDeleteUser) return window.fbDeleteUser(i); }
+function approveNote(i){ notes[i].status='Approved'; save(); renderAll(); }
+function deleteNote(i){ notes.splice(i,1); save(); renderAll(); }
+function addTimetable(){ if(!isAdmin()) return alert("Only Admin can add timetable."); let unit=document.getElementById('ttUnit').value.trim(); let day=document.getElementById('ttDay').value.trim(); let time=document.getElementById('ttTime').value.trim(); let venue=document.getElementById('ttVenue').value.trim(); if(!unit) return alert("Enter Course Unit"); let f=getMyFaculty(); timetables.push({faculty:f, unit:unit, day:day, time:time, venue:venue}); save(); document.getElementById('ttUnit').value=""; document.getElementById('ttDay').value=""; document.getElementById('ttTime').value=""; document.getElementById('ttVenue').value=""; alert("✅ Course unit added to "+f); renderAll(); }
+function deleteTimetable(i){ if(!isAdmin()) return alert("Only Admin."); if(confirm("Delete this course unit?")){ timetables.splice(i,1); save(); renderAll(); } }
+// ADMIN UPLOAD TIMETABLE FILE
+function uploadTimetableFile(){
+  if(!isAdmin()) return alert("Only Admin can upload timetable.");
+  let title=document.getElementById('ttTitle').value.trim(); let file=document.getElementById('ttFile').files[0];
+  if(!title) return alert("Enter Timetable Title e.g. BIT Year 1 Timetable");
+  if(!file) return alert("Choose a PDF / Photo file for timetable");
+  let r=new FileReader(); r.onload=e=>{
+    ttFiles.push({faculty:getMyFaculty(), title:title, fileName:file.name, fileData:e.target.result, by:localStorage.getItem('regan_current')||'Admin', date:new Date().toLocaleString()});
+    save(); document.getElementById('ttTitle').value=""; document.getElementById('ttFile').value=""; document.getElementById('ttUploadMsg').innerHTML="✅ Timetable uploaded for "+getMyFaculty()+"! Students can now download it."; alert("✅ Timetable uploaded!"); renderAll();
+  }; r.readAsDataURL(file);
+}
+function downloadTTFile(i){ if(!isAllowed()) return alert("🔒 PENDING - Wait for Admin."); let f=ttFiles[i]; if(!f.fileData) return alert("No file"); let a=document.createElement('a'); a.href=f.fileData; a.download=f.fileName||f.title; a.click(); }
+function deleteTTFile(i){ if(!isAdmin()) return alert("Only Admin."); if(confirm("Delete this timetable file?")){ ttFiles.splice(i,1); save(); renderAll(); } }
+function approveTTFile(i){ ttFiles[i].approved=true; save(); renderAll(); }
+function addAnnouncement(){ let t=document.getElementById('annText').value.trim(); if(!t) return alert("Write announcement"); announcements.unshift({text:t, by:localStorage.getItem('regan_current')||'Admin', date:new Date().toLocaleString(), faculty:getMyFaculty()}); save(); document.getElementById('annText').value=""; renderAll(); }
+function uploadNote(){
+  let em=localStorage.getItem('regan_current_email'); let me=users.find(u=>u.email===em); let admin=isAdmin();
+  if(!me) return alert("Login first as Lecturer / Admin.");
+  if(!admin && me.status!=='Approved') return alert("PENDING - Wait for Admin to Admit you.");
+  if(me && me.role!=='Lecturer' && !admin) return alert("Only Lecturers can upload.");
+  let title=document.getElementById('upTitle').value.trim(); if(!title) return alert("Add Title");
+  let n={title:title, type:document.getElementById('upType').value, details:document.getElementById('upDetails').value, by:localStorage.getItem('regan_current')||me.name, faculty:getMyFaculty(), date:new Date().toLocaleString(), fileName:"", fileData:"", photoData:"", videoData:"", status:"Pending"};
+  let pf=document.getElementById('upPhoto').files[0], vf=document.getElementById('upVideo').files[0], ff=document.getElementById('upFile').files[0];
+  function rf(f,cb){ if(!f) return cb(""); let r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsDataURL(f); }
+  rf(pf,p=>{ n.photoData=p; rf(vf,v=>{ n.videoData=v; rf(ff,fd=>{ if(ff){n.fileName=ff.name; n.fileData=fd;} notes.push(n); save(); document.getElementById('upTitle').value=""; document.getElementById('upDetails').value=""; document.getElementById('upPhoto').value=""; document.getElementById('upVideo').value=""; document.getElementById('upFile').value=""; document.getElementById('uploadMsg').innerHTML="✅ Uploaded to "+getMyFaculty()+"! Waiting Admin approval."; alert("Uploaded!"); renderAll(); }); }); });
+}
+function downloadAsText(i){ if(!isAllowed()) return alert("🔒 PENDING - Wait for Admin."); let n=notes[i]; let blob=new Blob([n.title+"\n"+n.type+"\nFaculty: "+n.faculty+"\nBy: "+n.by+"\n\n"+n.details],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=n.title.replace(/[^a-z0-9]/gi,'_')+".txt"; a.click(); }
+function downloadFile(i){ if(!isAllowed()) return alert("🔒 PENDING."); let n=notes[i]; let d=n.fileData||n.photoData||n.videoData; if(!d) return alert("No file - use As Text"); let a=document.createElement('a'); a.href=d; a.download=n.fileName||n.title+".file"; a.click(); }
+function sendChat(){ let cu=localStorage.getItem('regan_current'); let em=localStorage.getItem('regan_current_email'); if(!cu) return alert("Login first!"); let me=users.find(u=>u.email===em); if(!me || (me.status!=='Approved' && em!==ADMIN_EMAIL.toLowerCase())) return alert("PENDING - Wait for Admin."); let txt=document.getElementById('chatInput').value.trim(); if(!txt) return; chats.push({by:cu, text:txt, faculty:getMyFaculty(), time:new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}), course:me?me.faculty:''}); if(chats.length>200) chats=chats.slice(-200); save(); document.getElementById('chatInput').value=''; renderChat(); }
+function deleteChat(i){ if(confirm("Delete?")){ chats.splice(i,1); save(); renderChat(); renderAll(); } }
+function renderChat(){ let cu=localStorage.getItem('regan_current'); let box=document.getElementById('chatBox'); let st=document.getElementById('chatStatus'); let f=getMyFaculty(); if(cu) st.innerHTML='Logged in as <b>'+cu+'</b> - Faculty: '+f; let list=chats.map((c,idx)=>({c:c, idx:idx})).filter(x=>x.c.faculty===f); if(!list.length){ box.innerHTML='<p style="text-align:center;color:#888">No messages in '+f+' yet.</p>'; return; } let em=localStorage.getItem('regan_current_email'); box.innerHTML=list.map(x=>{ let c=x.c; let mine=c.by===cu; let del=em===ADMIN_EMAIL.toLowerCase()?'<button onclick="deleteChat('+x.idx+')" style="border:none;background:none;color:red;cursor:pointer">Delete</button>':''; return '<div class="msg '+(mine?'msg-mine':'msg-other')+'"><b>'+c.by+'</b><br>'+c.text+'<small>'+c.time+' '+del+'</small></div>'; }).join(''); box.scrollTop=box.scrollHeight; }
+function renderAIHistory(){ let el=document.getElementById('aiHistory'); if(!el) return; if(!aiHistory.length){ el.innerHTML='<p>No AI history yet.</p>'; return; } el.innerHTML=aiHistory.map(h=>'<div class="card"><b>'+h.topic+'</b><br><small>'+h.date+'</small><p>'+h.text.substring(0,200)+'...</p></div>').join(''); }
+function quickAI(t){ document.getElementById('aiTopic').value=t; document.getElementById('aiMode').value='solve'; askAI(); }
+async function askAI(){
+  if(!isAllowed()) return alert("🔒 AI LOCKED! PENDING - Wait for Admin.");
+  let topic=document.getElementById('aiTopic').value.trim(); let mode=document.getElementById('aiMode').value; if(!topic) return alert("Type task / topic");
+  let box=document.getElementById('aiResult'); box.innerHTML='<div class="ai-box">🤖 Solving "'+topic+'"...</div>'; document.getElementById('aiSaveBtn').classList.add('hidden');
+  let q=topic.trim(), lower=q.toLowerCase(), out="";
+  if(/^[0-9+\-*/().\s=xX]+$/.test(q) || lower.includes("calculate") || lower.includes("solve")){
+    let clean=q.replace(/calculate/i,'').replace(/solve/i,'').trim();
+    if(clean.includes("=") && /x/i.test(clean)){ try{ let p=clean.split("="); let left=p[0].trim(); let right=parseFloat(p[1].trim()); let m=left.match(/(-?\d*)\s*x/i); let a=1; if(m){ a=(m[1]===""||m[1]==="-")?(m[1]==="-"?-1:1):parseFloat(m[1]); } let bm=left.match(/([+-]\s*\d+)\s*$/); let b=0; if(bm) b=parseFloat(bm[1].replace(/\s/g,'')); let x=(right-b)/a; out="🧮 EXACT SOLUTION: "+q+"\n\nStep 1: "+left+" = "+right+"\nStep 2: "+a+"x = "+(right-b)+"\nStep 3: x = "+x+"\n\n✅ FINAL ANSWER: x = "+x; }catch(e){} }
+    else if(/^[0-9+\-*/().\s]+$/.test(clean)){ try{ let r=eval(clean); out="🧮 EXACT SOLUTION: "+q+" = "+r+"\n\n✅ FINAL ANSWER: "+r; }catch(e){} }
+  }
+  if(!out){ let words=lower.split(" ").filter(w=>w.length>3); let f=notes.filter(n=>n.status==='Approved' && words.some(w=>(n.title||'').toLowerCase().includes(w)||(n.details||'').toLowerCase().includes(w))); if(f.length>0) out="📚 EXACT ANSWER FROM LECTURER NOTE:\nTitle: "+f[0].title+" ("+f[0].faculty+")\nBy: "+f[0].by+"\n\n"+f[0].details; }
+  const db={"photosynthesis":"PHOTOSYNTHESIS\n\nDefinition: Green plants make food using sunlight, water and CO2.\n\nEquation: 6CO2 + 6H2O + sunlight → C6H12O6 + 6O2\n\nExample: Maize plant in sunlight makes glucose and releases oxygen.","computer networks":"COMPUTER NETWORKS\n\nDefinition: Computers connected to share data and resources.\n\nTypes: 1. LAN - school lab 2. WAN - Internet 3. MAN - city\n\nExample: School computers on one router = LAN.","database":"DATABASE (DBMS)\n\nDefinition: Software that stores and manages data, e.g. MySQL, Access.\n\nTables store data in rows/columns. Query: SELECT * FROM students","artificial intelligence":"ARTIFICIAL INTELLIGENCE (AI)\n\nDefinition: Making computers do tasks needing human intelligence.\n\nExamples: ChatGPT, Face Unlock, Google Assistant.","internet":"HOW INTERNET WORKS\n\n1. Phone sends request via WiFi 2. Router to ISP (MTN/Airtel) 3. ISP to Server 4. Server sends back page"};
+  if(!out){ for(let k in db){ if(lower.includes(k)){ out="🤖 EXACT SOLUTION:\n\n"+db[k]; break; } } }
+  let wikiText="", wikiLink="";
+  if(!out){ try{ let res=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q)); let d=await res.json(); if(d.extract){ wikiText=d.extract; wikiLink=d.content_urls?.desktop?.page || 'https://en.wikipedia.org/wiki/'+encodeURIComponent(q); } }catch(e){} }
+  if(!out && wikiText){
+    if(mode==='questions') out="❓ 10 QUESTIONS ON: "+q+"\n"+wikiText.slice(0,400)+"\n\n1. What is "+q+"?\n2. How does it work?\n3. Types?\n4. Examples in Uganda?\n5. Advantages?\n6. Disadvantages?\n7. Use in business/school?\n8. History?\n9. How improve?\n10. Conclusion?\n\nSource: "+wikiLink;
+    else if(mode==='outline') out="📝 RESEARCH OUTLINE FOR: "+q+"\n\nBACKGROUND:\n"+wikiText+"\n\nCH1 Introduction\nCH2 Literature Review - Definition, Types, "+q+" in Uganda\nCH3 Methodology\nCH4 Findings\nCH5 Conclusion & Recommendations\n\nSource: "+wikiLink;
+    else out="🤖 EXACT ANSWER: "+q+"\n\n📌 WHAT IT IS:\n"+wikiText+"\n\n✍️ FOR ASSIGNMENT:\n\""+q+" refers to "+wikiText.split(".")[0].toLowerCase()+".\"\n\n📚 SOURCE: "+wikiLink;
+  }
+  if(!out) out="🤖 ANSWER FOR: "+q+"\n\nDefine it, give 1 Uganda example, conclude in 2 lines. Ask Lecturer to upload a note on this, then AI will answer exactly from that note.";
+  lastAI={topic:q, mode:mode, text:out, date:new Date().toLocaleString()}; aiHistory.unshift(lastAI); if(aiHistory.length>20) aiHistory=aiHistory.slice(0,20); save();
+  box.innerHTML='<div class="ai-box">'+out.replace(/\n/g,'<br>')+'</div>'; document.getElementById('aiSaveBtn').classList.remove('hidden'); renderAIHistory();
+}
+function saveAIAsNote(){ if(!lastAI) return; notes.push({title:'AI Research: '+lastAI.topic, type:'Note', details:lastAI.text, by:localStorage.getItem('regan_current')||'AI User', faculty:getMyFaculty(), fileName:'', fileData:'', photoData:'', videoData:'', status:'Approved'}); save(); alert("✅ Saved!"); renderAll(); }
+function renderAll(){
+  let cu=localStorage.getItem('regan_current'); let em=localStorage.getItem('regan_current_email'); let admin=isAdmin(); let me=users.find(u=>u.email===em); let f=getMyFaculty();
+  document.getElementById('currentUserShow').innerHTML = cu ? "👤 Logged in as: "+cu+" ("+(me?me.role:'')+") - Faculty: "+f+" - Status: "+(me?me.status:'') : "👤 Not logged in - Join then Login";
+  document.getElementById('myFacultyShow').innerHTML="My Faculty: "+f;
+  document.getElementById('notesFacultyTitle').innerHTML=f;
+  document.getElementById('ttFacultyTitle').innerHTML=f;
+  document.getElementById('chatFacultyTitle').innerHTML=f;
+  document.getElementById('facultyList').innerHTML=FACULTIES.map(fc=>'<button class="faculty-btn '+(fc===f?'active':'')+'" onclick="selectFaculty(\''+fc+'\')">'+fc+'</button>').join('');
+  let mem=users.filter(u=>u.faculty===f);
+  document.getElementById('facultyMembers').innerHTML = mem.length ? mem.map(u=>'<div class="card" style="margin-bottom:6px"><b>'+u.name+'</b> - '+u.role+' - '+u.email+' - '+u.status+'<br>Contact: '+(u.contact||'')+'</div>').join('') : '<p>No members in '+f+' yet. Join this faculty.</p>';
+  if(admin){ document.getElementById('adminBlock').style.display='block'; document.getElementById('adminLockedMsg').style.display='none'; document.getElementById('adminEmailShow').innerHTML="✅ Logged in as Admin: "+ADMIN_EMAIL; } else { document.getElementById('adminBlock').style.display='none'; document.getElementById('adminLockedMsg').style.display='block'; document.getElementById('adminEmailShow').innerHTML=""; }
+  if((me && me.role==='Lecturer' && me.status==='Approved') || admin) document.getElementById('uploadBox').classList.remove('hidden'); else document.getElementById('uploadBox').classList.add('hidden');
+  if(admin){ document.getElementById('adminTTBox').classList.remove('hidden'); document.getElementById('adminAnnounceBox').classList.remove('hidden'); } else { document.getElementById('adminTTBox').classList.add('hidden'); document.getElementById('adminAnnounceBox').classList.add('hidden'); }
+  let uh=''; users.forEach((u,i)=>{ uh+='<div style="background:#fff;color:#000;padding:8px;border-radius:8px;margin:5px 0"><b>'+u.name+'</b> - '+u.role+' - '+u.faculty+' - '+u.email+' - '+u.status+' <button onclick="approveUser('+i+')">Admit ✅</button> <button onclick="deleteUser('+i+')">Reject ❌</button></div>'; });
+  document.getElementById('adminUsers').innerHTML=uh||'No requests yet';
+  let ah=''; notes.forEach((n,i)=>{ ah+='<div style="background:#fff;color:#000;padding:8px;border-radius:8px;margin:5px 0"><b>'+n.title+'</b> - '+n.type+' - '+n.faculty+' - '+(n.status||'Pending')+' <button onclick="approveNote('+i+')">Approve</button> <button onclick="deleteNote('+i+')">Delete</button></div>'; });
+  document.getElementById('adminNotes').innerHTML=ah||'No notes yet';
+  let at=''; ttFiles.forEach((t,i)=>{ at+='<div style="background:#fff;color:#000;padding:8px;border-radius:8px;margin:5px 0"><b>'+t.title+'</b> - '+t.faculty+' - '+t.fileName+' <button onclick="deleteTTFile('+i+')">Delete ❌</button></div>'; });
+  document.getElementById('adminTT').innerHTML=at||'No timetable files yet';
+  document.getElementById('adminChat').innerHTML='<p>'+chats.length+' messages</p><button class="btn btn-red" onclick="if(confirm(\'Clear chat?\')){chats=[];save();renderChat();renderAll();}">Clear All Chat 🗑️</button>';
+  let allowed=isAllowed();
+  document.getElementById('downloadLockMsg').innerHTML=allowed ? '<div class="lock-box" style="background:#d1e7dd">✅ Admitted - Download UNLOCKED.</div>' : '<div class="lock-box">🔒 Download LOCKED. Login, then wait for Admin.</div>';
+  document.getElementById('aiLockMsg').innerHTML=allowed ? '✅ AI UNLOCKED for '+cu : '🔒 AI LOCKED - Login, then wait for Admin.';
+  let s=(document.getElementById('searchBox')?.value||'').toLowerCase(); let html=''; notes.forEach((n,i)=>{ if(n.status!=='Approved') return; if(n.faculty && n.faculty!==f) return; if(!(n.title||'').toLowerCase().includes(s) && !(n.details||'').toLowerCase().includes(s)) return; let btns=allowed ? '<button class="btn btn-green" onclick="downloadFile('+i+')">⬇️ Download</button> <button class="btn btn-yellow" onclick="downloadAsText('+i+')">⬇️ As Text</button>' : '<button class="btn btn-grey">🔒 Login to Download</button>'; let media=''; if(n.photoData) media+='<br><img class="note-img" src="'+n.photoData+'">'; if(n.videoData) media+='<br><video class="note-video" controls src="'+n.videoData+'"></video>'; html+='<div class="card notice"><span class="badge">'+n.type+'</span> <b>'+n.title+'</b><br>👨‍🏫 By: '+n.by+' | '+n.faculty+'<br>'+(n.details||'')+'<br>'+(n.fileName?'📎 '+n.fileName+'<br>':'')+media+'<br>'+btns+'</div>'; });
+  document.getElementById('notesList').innerHTML=html||'<p>No approved notes in '+f+' yet.</p>';
+  let tt=timetables.map((t,idx)=>({t:t, idx:idx})).filter(x=>x.t.faculty===f);
+  document.getElementById('timetableList').innerHTML = tt.length ? '<table><tr><th>Course Unit</th><th>Day</th><th>Time</th><th>Venue / Lecturer</th><th></th></tr>'+tt.map(x=>'<tr><td>'+x.t.unit+'</td><td>'+x.t.day+'</td><td>'+x.t.time+'</td><td>'+x.t.venue+'</td><td>'+(admin?'<button onclick="deleteTimetable('+x.idx+')">Delete ❌</button>':'')+'</td></tr>').join('')+'</table>' : '<p>No typed timetable for '+f+' yet.</p>';
+  let tf=ttFiles.map((t,idx)=>({t:t, idx:idx})).filter(x=>x.t.faculty===f);
+  document.getElementById('ttFilesList').innerHTML = tf.length ? '<h3>📄 Uploaded Timetable Files - '+f+'</h3>'+tf.map(x=>'<div class="card notice"><b>'+x.t.title+'</b><br>📎 '+x.t.fileName+' | By: '+x.t.by+'<br><button class="btn btn-green" onclick="downloadTTFile('+x.idx+')">⬇️ Download Timetable</button> '+(admin?'<button class="btn btn-red" onclick="deleteTTFile('+x.idx+')">Delete ❌</button>':'')+'</div>').join('') : '<p>No uploaded timetable file for '+f+' yet.</p>';
+  document.getElementById('announceList').innerHTML = announcements.length ? announcements.map(a=>'<div class="card notice"><b>📢 '+a.by+'</b> - '+a.date+'<br>'+a.text+'</div>').join('') : '<p>No announcements yet.</p>';
+  renderChat(); renderAIHistory();
+}
+renderAll(); setInterval(renderChat, 3000);
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyACIu2zR3aA4KyxdGI5esam_pR9A8GO_to", authDomain: "campus-connect-56dca.firebaseapp.com", projectId: "campus-connect-56dca", storageBucket: "campus-connect-56dca.firebasestorage.app", messagingSenderId: "114189159285", appId: "1:114189159285:web:0a2c0e215215f7066ca13c", measurementId: "G-HW1JZ9314W" };
+let db=null;
+try{ const app=initializeApp(firebaseConfig); db=getFirestore(app); document.getElementById('syncStatus').innerHTML="✅ Connected to Firebase - All phones share same login"; }catch(e){ document.getElementById('syncStatus').innerHTML="⚠️ Firebase offline - using this phone only."; }
+async function loadUsersFromFirebase(){ if(!db) return; try{ let snap=await getDocs(collection(db,"ku_users")); let list=[]; snap.forEach(d=>{ let u=d.data(); u._id=d.id; list.push(u); }); if(list.length>0){ users=list; save(); renderAll(); } }catch(e){ console.log(e); } }
+loadUsersFromFirebase();
+window.fbJoin = async function(){
+  let name=document.getElementById('jName').value.trim(); let contact=document.getElementById('jContact').value.trim(); let email=document.getElementById('jEmail').value.trim().toLowerCase(); let pass=document.getElementById('jPass').value.trim(); let role=document.getElementById('jRole').value; let faculty=document.getElementById('jFaculty').value;
+  if(!name||!contact||!email||!pass) return alert("Fill Name, Contact, Email and Password");
+  if(pass.length<4) return alert("Password min 4 chars");
+  if(users.find(u=>u.email===email)) return alert("This email already joined. Login instead.");
+  let isAdmin=email===ADMIN_EMAIL.toLowerCase();
+  let newUser={name:name, contact:contact, email:email, pass:pass, role:isAdmin?'Admin':role, faculty:faculty, status:isAdmin?'Approved':'Pending'};
+  if(db){ try{ let q=query(collection(db,"ku_users"), where("email","==",email)); let snap=await getDocs(q); if(!snap.empty) return alert("This email already joined on another phone. Login instead."); let d=await addDoc(collection(db,"ku_users"), newUser); newUser._id=d.id; }catch(e){ return alert("Firebase error: "+e.message+" - Go to Firebase Console > Firestore > Rules and set allow read, write: if true;"); } }
+  users.push(newUser); save(); currentFaculty=faculty; save();
+  document.getElementById('joinMsg').innerHTML = isAdmin ? "✅ Admin account created! Now Login." : "✅ Signed up in "+faculty+"! Now Login. Status: PENDING.";
+  document.getElementById('lEmail').value=email; document.getElementById('lPass').value=pass; renderAll();
+};
+window.fbLogin = async function(){
+  let email=document.getElementById('lEmail').value.trim().toLowerCase(); let pass=document.getElementById('lPass').value.trim();
+  if(!email||!pass) return alert("Enter Email and Password");
+  await loadUsersFromFirebase();
+  let u=users.find(x=>x.email===email);
+  if(!u){ document.getElementById('loginMsg').innerHTML="❌ No account with this email. Join first."; return alert("No account found. Join first."); }
+  if(u.pass!==pass){ document.getElementById('loginMsg').innerHTML="❌ Wrong password for "+email; return alert("Wrong password."); }
+  if(email===ADMIN_EMAIL.toLowerCase()){ u.status='Approved'; u.role='Admin'; if(db && u._id){ try{ await updateDoc(doc(db,"ku_users",u._id), {status:'Approved', role:'Admin'}); }catch(e){} } save(); }
+  localStorage.setItem('regan_current', u.name); localStorage.setItem('regan_current_email', u.email); currentFaculty=u.faculty||currentFaculty; save();
+  if(email===ADMIN_EMAIL.toLowerCase()){ document.getElementById('loginMsg').innerHTML="✅ Welcome Admin! Dashboard unlocked."; renderAll(); showTab('adminTab'); return; }
+  if(u.status==='Approved'){ document.getElementById('loginMsg').innerHTML="✅ Welcome "+u.name+" ("+u.role+") in "+u.faculty+"! APPROVED."; renderAll(); if(u.role==='Lecturer') showTab('notesTab'); }
+  else { document.getElementById('loginMsg').innerHTML="✅ Logged in as "+u.name+" - Status: ⏳ PENDING in "+u.faculty+". Tell Admin to Admit you."; renderAll(); alert("Logged in! PENDING. Tell Admin to Admit you."); }
+};
+window.fbCheck = async function(){
+  let email=document.getElementById('checkEmail').value.trim().toLowerCase(); if(!email) return alert("Enter email");
+  await loadUsersFromFirebase();
+  let u=users.find(x=>x.email===email); let box=document.getElementById('checkResult');
+  if(!u){ box.innerHTML="❌ No account. Join first."; box.style.color="red"; }
+  else if(u.status==='Approved'){ box.innerHTML="✅ YES! Admin APPROVED you, "+u.name+" in "+u.faculty+"! Login now."; box.style.color="green"; }
+  else { box.innerHTML="⏳ Hello "+u.name+", NOT approved yet in "+u.faculty+". Tell Admin."; box.style.color="orange"; }
+};
+window.fbApproveUser = async function(i){ users[i].status='Approved'; save(); renderAll(); if(db && users[i]._id){ try{ await updateDoc(doc(db,"ku_users",users[i]._id), {status:'Approved'}); }catch(e){} } alert(users[i].name+" admitted! They can now Login on any phone."); };
+window.fbDeleteUser = async function(i){ if(!confirm("Reject / Delete?")) return; let u=users[i]; users.splice(i,1); save(); renderAll(); if(db && u._id){ try{ await deleteDoc(doc(db,"ku_users",u._id)); }catch(e){} } };
+</script>
+</body>
+</html>
